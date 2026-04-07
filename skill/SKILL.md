@@ -47,6 +47,7 @@ Gather project info via `question` tool or direct chat. Ask:
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── core-beliefs.md
+│   ├── workflow.md
 │   ├── PLANS.md
 │   └── references/
 └── openspec/
@@ -65,8 +66,9 @@ Generate each file using the templates in `references/`:
 2. **openspec/base.md** — Use template from `references/constitution-template.md`
 3. **docs/ARCHITECTURE.md** — Use template from `references/architecture-template.md`
 4. **docs/core-beliefs.md** — Use template from `references/beliefs-template.md`
-5. **docs/PLANS.md** — Use template from `references/plans-template.md`
-6. **.harness/verify.sh** — ONLY if user opted in (Step 1 question 7). Use template from `references/verify-template.sh`, make executable
+5. **docs/workflow.md** — Use template from `references/workflow-template.md` (teaches Agent how to use openspec + OmC together)
+6. **docs/PLANS.md** — Use template from `references/plans-template.md`
+7. **.harness/verify.sh** — ONLY if user opted in (Step 1 question 7). Use template from `references/verify-template.sh`, make executable
 
 ### Step 4: Initialize (if applicable)
 
@@ -92,9 +94,10 @@ Otherwise, confirm OmC can read AGENTS.md and find the docs/ paths.
 - AGENTS.md MUST stay under 120 lines
 - Quick Navigation table MUST include paths to all docs/
 - Constitution MUST have at least Article I and Article VI
+- docs/workflow.md MUST be generated — it's the bridge between openspec and OmC
 - Never overwrite existing files without asking
 - Brownfield projects: only add what's missing, don't restructure
-- .harness/verify.sh is OPTIONAL — only create when user explicitly opts in or asks for CI/CD support
+- .harness/verify.sh is OPTIONAL — only create when user explicitly opts in
 
 ## References
 
@@ -102,5 +105,6 @@ Otherwise, confirm OmC can read AGENTS.md and find the docs/ paths.
 - `references/constitution-template.md` — openspec/base.md template
 - `references/architecture-template.md` — docs/ARCHITECTURE.md template
 - `references/beliefs-template.md` — docs/core-beliefs.md template
+- `references/workflow-template.md` — docs/workflow.md (OpenSpec + OmC workflow guide)
 - `references/plans-template.md` — docs/PLANS.md template
 - `references/verify-template.sh` — .harness/verify.sh template (optional, for CI/CD)

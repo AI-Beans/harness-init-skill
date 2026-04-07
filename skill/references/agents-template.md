@@ -16,12 +16,12 @@ Replace `{placeholders}` with actual values during generation.
 | **系统架构** | `docs/ARCHITECTURE.md` |
 | **核心信念** | `docs/core-beliefs.md` |
 | **开发计划** | `docs/PLANS.md` |
+| **工作流指引** | `docs/workflow.md` |
 | **任务进度** | `docs/progress.md` |
 | **功能清单** | `docs/feature-list.md` |
 | **宪法** | `openspec/base.md` |
 | **活跃变更** | `openspec/changes/` |
 | **变更归档** | `openspec/changes/archive/` |
-| **验证脚本** | `.harness/verify.sh` |
 | **工具参考** | `docs/references/` |
 
 ## 项目结构
