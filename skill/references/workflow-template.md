@@ -1,94 +1,99 @@
 # Workflow Template (docs/workflow.md)
 
-This file teaches the Agent how to use openspec/ with OpenCode commands.
+This file is a **decision tree for Agents** — not a human manual. Agents should read this when they need to decide what process to follow.
 
 ---
 
 ```markdown
-# 工作流指引
+# Agent 工作流决策树
 
-本项目的开发遵循规范驱动 + 多 Agent 编排的工作流。
+本文件帮助 Agent 决定：面对一个任务时，应该走哪条流程。
 
-## 新功能开发
+## 第一步：判断任务类型
 
-### Step 1: 创建变更提案
-
-在写代码之前，先定义"做什么"。
-
-如果 OpenSpec CLI 可用:
-```bash
-/opsx:propose {feature-name}
+```
+收到任务
+  ├── 是新功能 / 大改动（涉及多个模块或新增 API）？
+  │   └── → 走「新功能流程」
+  │
+  ├── 是 Bug 修复 / 小调整（改动 < 3 个文件）？
+  │   └── → 走「快速修复流程」
+  │
+  └── 不确定？
+      └── → 按「新功能流程」走，安全优先
 ```
 
-否则手动创建:
-```bash
-mkdir -p openspec/changes/{feature-name}
-```
+## 新功能流程（5 步闭环）
 
-写入以下文件:
-- `proposal.md` — 为什么做、范围、成功标准
-- `design.md` — 技术方案（可选，复杂功能才需要）
-- `tasks.md` — 任务清单（可选，由 Prometheus 生成）
+### Step 1: 创建提案 (MANDATORY — 跳过 = 违规)
 
-### Step 2: 规划
+在写代码之前，必须先定义"做什么"。
 
-按 Tab 键进入 Prometheus（规划模式），然后说:
-> "请读取 openspec/changes/{feature-name}/ 下的文件，生成实现计划"
+**创建**: `openspec/changes/{feature-name}/proposal.md`
 
-Prometheus 会:
-1. 读取 proposal.md / design.md / tasks.md
-2. 读取 docs/ARCHITECTURE.md（架构约束）
-3. 读取 openspec/base.md（宪法）
-4. 生成 `.sisyphus/plans/{plan-name}.md`
+内容必须包含:
+- **动机**: 为什么要做
+- **范围**: 改哪些模块、影响哪些 API
+- **成功标准**: 怎么算"做完了"（具体的验收条件）
 
-### Step 3: 执行
+复杂功能可选:
+- `design.md` — 技术方案（涉及架构变更时必须写）
 
-```bash
-/start-work
-```
+### Step 2: 定义契约 (if 涉及 API 变更)
 
-Atlas 会读取 Prometheus 的计划，分发给子代理逐步执行。
+前后端交互的接口，必须在代码前定义:
+- Request shape (字段名 + 类型 + 校验)
+- Response shape (字段名 + 类型)
+- Error responses (状态码 + 错误格式)
 
-简单任务可以直接用:
-```bash
-ulw {描述}
-```
+写在 proposal.md 或 design.md 中。
 
-### Step 4: 审查
+### Step 3: 实现并测试
 
-```bash
-/review-work
-```
+每写一个模块:
+1. 先写测试（Constitution Article II）
+2. 再写实现
+3. 确认测试通过
 
-5 个并行子代理审查: 目标验证 / 代码质量 / 安全 / QA / 上下文。
+### Step 4: 自检 (MANDATORY — 提交前)
+
+检查清单:
+- [ ] 所有测试通过
+- [ ] 没有硬编码值（Law 3: 配置进 config/ 或 env）
+- [ ] 如果改了架构 → 更新了 `docs/ARCHITECTURE.md`
+- [ ] 代码符合 `docs/ARCHITECTURE.md` 的分层约束
 
 ### Step 5: 归档
 
-完成后归档变更记录:
-
-如果 OpenSpec CLI 可用:
-```bash
-/opsx:archive
-```
-
-否则手动:
+完成后:
 ```bash
 mv openspec/changes/{feature-name} openspec/changes/archive/
 ```
 
-## Bug 修复
+## 快速修复流程（2 步）
 
-简单 bug，跳过提案流程:
-```bash
-ulw 修复 {描述}
-/review-work
-```
+适用于: Bug 修复、配置调整、< 3 个文件的小改动。
 
-## 流程选择
+### Step 1: 修复 + 测试
 
-| 场景 | 流程 |
-|------|------|
-| 新功能 / 大改动 | 提案 → Plan → Atlas → 审查 → 归档 |
-| Bug 修复 / 小调整 | ulw → 审查 |
-| 不确定复杂度 | Tab 问 Prometheus |
+直接修复，但要:
+- 写测试覆盖 bug 场景（防止回归）
+- 确认原有测试不受影响
+
+### Step 2: 自检
+
+- [ ] 测试通过
+- [ ] 没有引入新硬编码
+
+## 场景速查
+
+| 场景 | 流程 | 需要提案？ |
+|------|------|-----------|
+| 新 API 端点 | 新功能 5 步 | ✅ 是 |
+| 新页面 / UI | 新功能 5 步 | ✅ 是 |
+| 修改数据库 schema | 新功能 5 步 | ✅ 是 |
+| Bug 修复 | 快速修复 2 步 | ❌ 否 |
+| 改配置 / 环境变量 | 快速修复 2 步 | ❌ 否 |
+| 加日志 / 改文案 | 快速修复 2 步 | ❌ 否 |
+| 重构（不改行为） | 快速修复 2 步 | ❌ 否 |
 ```

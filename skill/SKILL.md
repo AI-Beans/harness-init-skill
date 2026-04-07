@@ -73,11 +73,11 @@ Only create directories that don't already exist.
 
 Generate each file using the templates in `references/`:
 
-1. **AGENTS.md** — Use template from `references/agents-template.md`, fill in user's answers
-2. **openspec/base.md** — Use template from `references/constitution-template.md`
+1. **AGENTS.md** — Use template from `references/agents-template.md`, fill in user's answers. **MUST include the Mandatory Gates section** — this is the key innovation: behavioral constraints embedded in the file that Agents actually read.
+2. **openspec/base.md** — Use template from `references/constitution-template.md`. Each Article now includes a **自检** (self-check) prompt so the Agent can verify compliance.
 3. **docs/ARCHITECTURE.md** — Use template from `references/architecture-template.md`
 4. **docs/core-beliefs.md** — Use template from `references/beliefs-template.md`
-5. **docs/workflow.md** — Use template from `references/workflow-template.md` (teaches Agent how to use openspec + OmC together)
+5. **docs/workflow.md** — Use template from `references/workflow-template.md`. **MUST be an Agent decision tree** (if-then rules), not a human operation manual.
 6. **docs/PLANS.md** — Use template from `references/plans-template.md`
 7. **.harness/verify.sh** — ONLY if user opted in (Step 1 question 7). Use template from `references/verify-template.sh`, make executable
 
@@ -102,10 +102,13 @@ Otherwise, confirm OmC can read AGENTS.md and find the docs/ paths.
 
 ## Rules
 
+- AGENTS.md MUST include the **Mandatory Gates** section (3 gates: before coding, while implementing, before committing)
 - AGENTS.md MUST stay under 120 lines
 - Quick Navigation table MUST include paths to all docs/
 - Constitution MUST have at least Article I and Article VI
-- docs/workflow.md MUST be generated — it's the bridge between openspec and OmC
+- Constitution Articles MUST include **自检** (self-check) prompts — each article must tell the Agent how to verify compliance
+- docs/workflow.md MUST be generated — it is the Agent's decision tree (not a human manual)
+- workflow.md MUST use if-then decision tree format, not step-by-step human instructions
 - Auto-detect OpenSpec availability — don't ask user, just detect
 - Never overwrite existing files without asking
 - Brownfield projects: only add what's missing, don't restructure

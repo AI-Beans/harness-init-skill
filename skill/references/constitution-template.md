@@ -7,23 +7,31 @@ Replace `{PROJECT_NAME}` with actual project name. User may customize articles.
 ```markdown
 # {PROJECT_NAME} — 项目宪法
 
+> Agent: 在开始任何实现任务前，逐条检查以下 Article。每条都是硬约束，不是建议。
+
 ## Article I: 先库后用
 每个功能必须先作为独立模块存在，不直接写在应用代码中。
+- **自检**: 你写的新代码是否直接塞进了路由/页面？如果是，先提取为独立函数/模块。
 
 ## Article II: 测试先行
 没有测试就不写代码。（不可协商）
+- **自检**: 你是否先写了测试再写实现？如果没有，停下来先写测试。
 
 ## Article III: 简单性
 禁止过度设计。最多 3 层抽象。
+- **自检**: 你的调用链是否超过 3 层？如果是，简化它。
 
 ## Article IV: 反包装
 直接使用框架特性，不包装。
+- **自检**: 你是否在写一个只调用框架 API 的 wrapper？如果是，删掉它，直接用框架。
 
 ## Article V: 集成优先
 优先真实环境测试，不用 mock。
+- **自检**: 你的测试是否全部用 mock？如果是，至少写一个集成测试验证真实路径。
 
 ## Article VI: 仓库即真相
 所有知识编码到仓库内。Agent 看不到的东西不存在。
+- **自检**: 你是否在 commit message 或注释里写了"参考了某文档"？如果是，把那个文档放进 docs/references/。
 ```
 
 ## Customization Guide

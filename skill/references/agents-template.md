@@ -17,31 +17,32 @@ Replace `{placeholders}` with actual values during generation.
 | **核心信念** | `docs/core-beliefs.md` |
 | **开发计划** | `docs/PLANS.md` |
 | **工作流指引** | `docs/workflow.md` |
-| **任务进度** | `docs/progress.md` |
-| **功能清单** | `docs/feature-list.md` |
 | **宪法** | `openspec/base.md` |
 | **活跃变更** | `openspec/changes/` |
 | **变更归档** | `openspec/changes/archive/` |
-| **工具参考** | `docs/references/` |
 
-## 项目结构
+## ⚠️ Mandatory Gates — Agent MUST follow these in order
 
-```
-./
-├── AGENTS.md          # 本文件 — 入口和索引
-├── src/               # 源代码
-├── tests/             # 测试
-├── docs/              # 所有文档
-│   ├── ARCHITECTURE.md
-│   ├── core-beliefs.md
-│   ├── PLANS.md
-│   └── references/
-├── .harness/          # 验证工具（不导入 src/）
-│   └── verify.sh
-└── openspec/          # OpenSpec 规范
-    ├── base.md        # 基础规范（宪法）
-    └── changes/       # 变更提案
-```
+### Gate 1: Before writing ANY production code
+
+Read these files and respect their constraints:
+1. **`openspec/base.md`** — every Article is a binding rule, not a suggestion
+2. **`docs/ARCHITECTURE.md`** — your code MUST fit the layer diagram
+3. **`openspec/changes/`** — if no proposal exists for this feature → create `openspec/changes/{feature-name}/proposal.md` FIRST (why, scope, acceptance criteria)
+
+### Gate 2: While implementing
+
+4. API contracts (request/response shape) MUST be defined before handler code
+5. Configuration goes to `src/config/` or env — NO hardcoded values (Law 3)
+6. Tests written alongside or before implementation (Constitution Article II)
+
+### Gate 3: Before committing
+
+7. All tests pass — no test = no commit
+8. If you changed architecture → UPDATE `docs/ARCHITECTURE.md`
+9. If you completed a feature → MOVE `openspec/changes/{feature-name}/` to `openspec/changes/archive/`
+
+**Violation of any gate = STOP and fix before proceeding.**
 
 ## Architecture Laws
 
@@ -55,7 +56,7 @@ Replace `{placeholders}` with actual values during generation.
 ## Verification
 
 ```bash
-bash .harness/verify.sh
+{TEST_COMMAND}
 ```
 
 ## Agent Guidelines
@@ -72,9 +73,6 @@ bash .harness/verify.sh
 
 # 测试
 {TEST_COMMAND}
-
-# 完整验证
-bash .harness/verify.sh
 ```
 
 ### 代码风格
