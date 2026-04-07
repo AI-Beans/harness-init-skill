@@ -148,11 +148,16 @@ bash .harness/verify.sh
 
 - **OpenSpec CLI is REQUIRED** — the workflow depends on `/opsx:propose`, `/opsx:apply`, `/opsx:archive` slash commands
 - AGENTS.md MUST include the **Mandatory Gates** section (3 gates: before coding, while implementing, before committing)
+- Gate 2 MUST explicitly require tests BEFORE implementation (TDD: RED → GREEN), not alongside
+- Gate 3 MUST include Law 4 purity check (domain/ MUST NOT import infrastructure/ or config/)
 - AGENTS.md MUST stay under 120 lines
 - Quick Navigation table MUST include paths to all docs/
 - Constitution MUST have at least Article I and Article VI
+- Constitution Article II MUST require TDD ordering (write failing test first, confirm RED, then implement)
 - Constitution Articles MUST include **自检** (self-check) prompts
-- docs/workflow.md MUST be generated — it is the Agent's decision tree
+- workflow.md MUST be generated — it is the Agent's decision tree
+- workflow.md MUST include dual execution paths (fast path: /opsx:apply for ≤8 tasks, full path: Prometheus + /start-work for >8 tasks)
+- workflow.md MUST include Step 1.5: proposal quality review (prevent archive rejection)
 - workflow.md MUST reference `/opsx:` commands as the primary workflow
 - OpenSpec config.yaml MUST include project context and rules
 - Never overwrite existing files without asking

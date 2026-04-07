@@ -35,13 +35,14 @@ Read these files and respect their constraints:
 
 4. API contracts (request/response shape) MUST be defined before handler code
 5. Configuration goes to `src/config/` or env — NO hardcoded values (Law 3)
-6. Tests written alongside or before implementation (Constitution Article II)
+6. **Tests written BEFORE implementation** — write failing test → confirm RED → write implementation → confirm GREEN (Constitution Article II). Simultaneous generation of test + implementation is a violation.
 
 ### Gate 3: Before committing
 
 7. All tests pass — no test = no commit
 8. If you changed architecture → UPDATE `docs/ARCHITECTURE.md`
 9. If you completed a feature → run `/opsx:archive` to finalize and archive
+10. **Law 4 purity check**: `domain/` MUST NOT import `infrastructure/` or `config/` — verify before committing
 
 **Violation of any gate = STOP and fix before proceeding.**
 
