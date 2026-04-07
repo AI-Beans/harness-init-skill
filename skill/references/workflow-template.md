@@ -9,6 +9,9 @@ This file is a **decision tree for Agents** — not a human manual. Agents shoul
 
 本文件帮助 Agent 决定：面对一个任务时，应该走哪条流程。
 
+OpenSpec CLI 提供 `/opsx:propose`、`/opsx:apply`、`/opsx:archive` 等 slash commands，
+用于创建提案、实现任务、归档变更。这些命令由 OpenSpec 自动生成，Agent 可直接调用。
+
 ## 第一步：判断任务类型
 
 ```
@@ -29,15 +32,21 @@ This file is a **decision tree for Agents** — not a human manual. Agents shoul
 
 在写代码之前，必须先定义"做什么"。
 
-**创建**: `openspec/changes/{feature-name}/proposal.md`
+运行:
+```
+/opsx:propose {feature-name}
+```
 
-内容必须包含:
-- **动机**: 为什么要做
-- **范围**: 改哪些模块、影响哪些 API
-- **成功标准**: 怎么算"做完了"（具体的验收条件）
+OpenSpec 会自动创建 `openspec/changes/{feature-name}/` 并生成:
+- `proposal.md` — 动机、范围、成功标准
+- `specs/` — Delta specs（需求变更）
+- `design.md` — 技术方案（复杂功能）
+- `tasks.md` — 实现清单（checkboxes）
 
-复杂功能可选:
-- `design.md` — 技术方案（涉及架构变更时必须写）
+如果需要更精细的控制，可以用 expanded workflow:
+- `/opsx:new {feature-name}` — 只创建脚手架
+- `/opsx:continue` — 创建下一个产物
+- `/opsx:ff` — 一次创建所有规划产物
 
 ### Step 2: 定义契约 (if 涉及 API 变更)
 
@@ -46,11 +55,16 @@ This file is a **decision tree for Agents** — not a human manual. Agents shoul
 - Response shape (字段名 + 类型)
 - Error responses (状态码 + 错误格式)
 
-写在 proposal.md 或 design.md 中。
+写在 proposal.md 或 design.md 中。OpenSpec 的 specs/ 也支持 Delta Specs 格式。
 
 ### Step 3: 实现并测试
 
-每写一个模块:
+运行:
+```
+/opsx:apply
+```
+
+OpenSpec 会引导逐步完成 tasks.md 中的任务。每写一个模块:
 1. 先写测试（Constitution Article II）
 2. 再写实现
 3. 确认测试通过
@@ -65,10 +79,14 @@ This file is a **decision tree for Agents** — not a human manual. Agents shoul
 
 ### Step 5: 归档
 
-完成后:
-```bash
-mv openspec/changes/{feature-name} openspec/changes/archive/
+完成后运行:
 ```
+/opsx:archive
+```
+
+OpenSpec 会自动:
+1. 将 Delta specs 合并到 `openspec/specs/`（source of truth）
+2. 将变更目录移动到 `openspec/changes/archive/`
 
 ## 快速修复流程（2 步）
 
@@ -87,13 +105,13 @@ mv openspec/changes/{feature-name} openspec/changes/archive/
 
 ## 场景速查
 
-| 场景 | 流程 | 需要提案？ |
-|------|------|-----------|
-| 新 API 端点 | 新功能 5 步 | ✅ 是 |
-| 新页面 / UI | 新功能 5 步 | ✅ 是 |
-| 修改数据库 schema | 新功能 5 步 | ✅ 是 |
-| Bug 修复 | 快速修复 2 步 | ❌ 否 |
-| 改配置 / 环境变量 | 快速修复 2 步 | ❌ 否 |
-| 加日志 / 改文案 | 快速修复 2 步 | ❌ 否 |
-| 重构（不改行为） | 快速修复 2 步 | ❌ 否 |
+| 场景 | 流程 | 需要提案？ | OpenSpec 命令 |
+|------|------|-----------|--------------|
+| 新 API 端点 | 新功能 5 步 | ✅ 是 | `/opsx:propose` → `/opsx:apply` → `/opsx:archive` |
+| 新页面 / UI | 新功能 5 步 | ✅ 是 | `/opsx:propose` → `/opsx:apply` → `/opsx:archive` |
+| 修改数据库 schema | 新功能 5 步 | ✅ 是 | `/opsx:propose` → `/opsx:apply` → `/opsx:archive` |
+| Bug 修复 | 快速修复 2 步 | ❌ 否 | — |
+| 改配置 / 环境变量 | 快速修复 2 步 | ❌ 否 | — |
+| 加日志 / 改文案 | 快速修复 2 步 | ❌ 否 | — |
+| 重构（不改行为） | 快速修复 2 步 | ❌ 否 | — |
 ```

@@ -14,11 +14,12 @@ Replace `{placeholders}` with actual values during generation.
 | 用途 | 路径 |
 |------|------|
 | **系统架构** | `docs/ARCHITECTURE.md` |
+| **项目宪法** | `docs/constitution.md` |
 | **核心信念** | `docs/core-beliefs.md` |
 | **开发计划** | `docs/PLANS.md` |
 | **工作流指引** | `docs/workflow.md` |
-| **宪法** | `openspec/base.md` |
 | **活跃变更** | `openspec/changes/` |
+| **规范基准** | `openspec/specs/` |
 | **变更归档** | `openspec/changes/archive/` |
 
 ## ⚠️ Mandatory Gates — Agent MUST follow these in order
@@ -26,9 +27,9 @@ Replace `{placeholders}` with actual values during generation.
 ### Gate 1: Before writing ANY production code
 
 Read these files and respect their constraints:
-1. **`openspec/base.md`** — every Article is a binding rule, not a suggestion
+1. **`docs/constitution.md`** — every Article is a binding rule, not a suggestion
 2. **`docs/ARCHITECTURE.md`** — your code MUST fit the layer diagram
-3. **`openspec/changes/`** — if no proposal exists for this feature → create `openspec/changes/{feature-name}/proposal.md` FIRST (why, scope, acceptance criteria)
+3. **`openspec/changes/`** — if no proposal exists for this feature → run `/opsx:propose {feature-name}` FIRST
 
 ### Gate 2: While implementing
 
@@ -40,7 +41,7 @@ Read these files and respect their constraints:
 
 7. All tests pass — no test = no commit
 8. If you changed architecture → UPDATE `docs/ARCHITECTURE.md`
-9. If you completed a feature → MOVE `openspec/changes/{feature-name}/` to `openspec/changes/archive/`
+9. If you completed a feature → run `/opsx:archive` to finalize and archive
 
 **Violation of any gate = STOP and fix before proceeding.**
 

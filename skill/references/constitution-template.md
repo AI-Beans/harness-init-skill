@@ -1,6 +1,9 @@
-# Constitution Template (openspec/base.md)
+# Constitution Template (docs/constitution.md)
 
 Replace `{PROJECT_NAME}` with actual project name. User may customize articles.
+
+This file is the **project constitution** — read by the Agent via Mandatory Gates in AGENTS.md.
+It is NOT part of OpenSpec's directory structure. OpenSpec manages specs/changes; this manages behavior.
 
 ---
 
