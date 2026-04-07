@@ -1,150 +1,212 @@
-# harness-init
+# 如何使用 harness-init
 
-> OpenCode Skill — 一键脚手架：为 AI 驱动开发创建规范化的项目结构
+**harness-init** = 一键脚手架工具，为 AI 驱动开发创建规范化的项目结构。
 
-Scaffold a new project with AGENTS.md (path-mapping index), docs/, and OpenSpec spec-driven workflow.
-
-## 设计哲学
-
-来自 OpenAI 和 Anthropic 工程实践的三个核心原则：
-
-| 原则 | 来源 | 说明 |
-|---|---|---|
-| **AGENTS.md = 地图，不是百科全书** | OpenAI Harness (2026.02) | ~100行，做路径映射 + 硬边界 + 验证命令 |
-| **仓库 = 唯一真相源** | OpenAI Harness (2026.02) | Agent 看不到的东西不存在 |
-| **闭环验证** | 工程实践验证 | Agent 内置 lsp_diagnostics + /review-work |
-
-## 生成什么
-
-```
-your-project/
-├── AGENTS.md              # Agent 入口地图（~100行）+ Mandatory Gates
-├── src/                   # 源代码
-├── tests/                 # 测试
-├── docs/                  # 详细文档（AGENTS.md 指向这里）
-│   ├── ARCHITECTURE.md    # 系统架构 + Laws
-│   ├── constitution.md    # 项目宪法（Article I-VI + 自检）
-│   ├── core-beliefs.md    # 核心信念
-│   ├── workflow.md        # Agent 决策树（if-then 规则）
-│   ├── PLANS.md           # 开发路线图
-│   └── references/        # 工具链参考
-├── .harness/              # 验证工具（可选）
-│   └── verify.sh          # 质量门禁脚本
-└── openspec/              # OpenSpec 规范（由 openspec init 创建）
-    ├── config.yaml        # 项目配置（context + rules 注入）
-    ├── specs/             # Source of truth（系统行为规格）
-    └── changes/           # 变更提案
-        └── archive/       # 已完成变更
-```
-
-> **Note**: `.harness/verify.sh` 是可选的。OmC 自带 `lsp_diagnostics` + `/review-work` 验证能力，大多数项目不需要额外脚本。
+---
 
 ## 前置依赖
 
-### OpenSpec CLI（必需）
-
 ```bash
+# 1. 安装 OpenSpec CLI（必需）
 npm install -g @fission-ai/openspec@latest
-```
 
-harness-init 使用 OpenSpec 提供的 slash commands 驱动规范工作流：
-
-| 命令 | 用途 |
-|------|------|
-| `/opsx:propose` | 创建变更提案（proposal + specs + design + tasks） |
-| `/opsx:apply` | 从 tasks 逐步实现 |
-| `/opsx:archive` | 归档已完成变更，合并 delta specs |
-
-> OpenSpec 支持 20+ AI 编码工具（Claude Code, Cursor, Windsurf, OpenCode 等）。详见 [OpenSpec 文档](https://github.com/Fission-AI/OpenSpec)。
-
-### oh-my-opencode
-
-```bash
-# 参见 https://github.com/code-yeongyu/oh-my-opencode
-```
-
-## 安装 harness-init
-
-### 方式 1：npx skills add（推荐，一键安装）
-
-通过 [skills.sh](https://skills.sh/) 生态安装，支持 OpenCode、Claude Code、Cursor、Copilot、Gemini 等 40+ Agent：
-
-```bash
+# 2. 安装 harness-init skill
 npx skills add AI-Beans/harness-init-skill --skill harness-init -g
+# 或手动：bash install.sh --user
+
+# 3. 确认安装成功
+openspec list
 ```
 
-`-g` 全局安装到 `~/.agents/skills/harness-init/`，自动 symlink 到已安装的 Agent 目录。
+---
 
-> 不指定 `--skill` 会进入交互式选择。详见 [skills.sh](https://skills.sh/)
+## 快速开始（3 步）
 
-### 方式 2：手动克隆
+### 第 1 步：告诉 AI "帮我初始化一个新项目"
+
+在目标目录下打开 OpenCode，说：
+
+> "初始化一个新项目：Python FastAPI，URL 短链接服务，测试用 pytest"
+
+AI 会交互式地问 7 个问题，然后一键生成全部脚手架。
+
+### 第 2 步：启动第一个功能
+
+> "/opsx:propose shorten-api"
+
+OpenSpec 自动生成 4 个文档：
+- `proposal.md` — 为什么做
+- `design.md` — 怎么实现
+- `specs/` — 具体需求（Given/When/Then 格式）
+- `tasks.md` — 任务清单
+
+### 第 3 步：实现 → 归档
+
+```
+/opsx:apply          # 逐步完成 tasks.md 任务（严格按 TDD 顺序）
+/opsx:archive        # 归档 + 合并 spec
+```
+
+---
+
+## 完整生命周期流程图
+
+```
+┌─────────────────────────────────────────────────────┐
+│                    项目初始化                       │
+│  harness-init 生成 AGENTS.md + docs/ + openspec/   │
+└─────────────────────────┬───────────────────────────┘
+                          ↓
+┌─────────────────────────────────────────────────────┐
+│                   功能提案                           │
+│  /opsx:propose <feature-name>                     │
+│  → 生成 proposal + design + specs + tasks         │
+│                                                      │
+│  ⚡ Step 1.5: 审查提案质量（防止归档被拒）           │
+└─────────────────────────┬───────────────────────────┘
+                          ↓
+┌─────────────────────────────────────────────────────┐
+│                  选择执行路径                         │
+│  tasks ≤ 8 个？ → 快速路径：/opsx:apply           │
+│  tasks > 8 个？ → 完整路径：Prometheus + /start-work │
+└─────────────────────────┬───────────────────────────┘
+                          ↓
+┌─────────────────────────────────────────────────────┐
+│                  实现 + 测试                         │
+│  严格 TDD 顺序:                                     │
+│  1. 写测试 → 运行确认 RED                          │
+│  2. 写实现 → 运行确认 GREEN                        │
+│  3. 重构                                          │
+└─────────────────────────┬───────────────────────────┘
+                          ↓
+┌─────────────────────────────────────────────────────┐
+│                   自检（Gate 3）                    │
+│  □ 所有测试通过？                                   │
+│  □ 无硬编码（Law 3）？                            │
+│  □ domain/ 未导入 infrastructure/（Law 4）？      │
+│  □ tasks.md 所有 checkbox 已勾选？                 │
+└─────────────────────────┬───────────────────────────┘
+                          ↓
+┌─────────────────────────────────────────────────────┐
+│                   归档                             │
+│  /opsx:archive                                    │
+│  → OpenSpec 强制验证 spec 含 SHALL/MUST           │
+│  → delta specs 合并到 openspec/specs/             │
+│  → 变更移到 archive/                               │
+└─────────────────────────────────────────────────────┘
+```
+
+---
+
+## AGENTS.md 中的强制门禁（Mandatory Gates）
+
+AI 在开始写代码前必须遵守这 3 道门：
+
+### Gate 1：写代码前必读
+
+- `docs/constitution.md` — 6 条宪法，每条都是硬约束
+- `docs/ARCHITECTURE.md` — 必须符合 4 层架构
+- `openspec/changes/` — 如果没有提案，先运行 `/opsx:propose`
+
+### Gate 2：实现过程中
+
+- API 契约先于 handler 代码定义
+- 配置写入 `src/config/` 或 env — 禁止硬编码
+- **测试必须在实现之前写**（TDD 顺序）
+
+### Gate 3：提交前必检
+
+- 所有测试通过
+- 如果改了架构 → 更新 `docs/ARCHITECTURE.md`
+- 如果完成了功能 → 运行 `/opsx:archive`
+- **domain/ 不得导入 infrastructure/ 或 config/**（Law 4 纯度检查）
+
+**违反任何门禁 = 停止并修复，再继续。**
+
+---
+
+## 快速修复流程（Bug 修复、小改动）
+
+不需要提案，直接：
+
+1. 修复代码
+2. 写测试覆盖 bug 场景
+3. 确认测试通过
+4. 自检：无新硬编码、domain 层未被污染
+5. commit
+
+---
+
+## 验证脚本（可选）
+
+如果想在 CI 中强制门禁，创建 `.harness/verify.sh`：
 
 ```bash
-cd ~/.agents/skills
-git clone https://github.com/AI-Beans/harness-init-skill.git harness-init
+# 在项目根目录运行
+bash .harness/verify.sh
 ```
 
-### 方式 3：手动放置
+验证 3 个 Gate：
+1. **架构纯度** — domain/ 不导入 infrastructure/config（grep 检查）
+2. **代码质量** — lint + type-check + tests
+3. **TDD 顺序** — git log 检查测试是否先于实现提交（警告，不 fail）
 
-```bash
-mkdir -p ~/.agents/skills/harness-init
-# 将 skill/ 目录下的 SKILL.md 和 references/ 复制到 ~/.agents/skills/harness-init/
-```
+---
 
-OpenCode 会自动发现并加载这个 skill。
-
-## 使用
-
-在任何目录下打开 OpenCode，说：
-
-> "帮我初始化一个新项目"
-> "init project"
-> "scaffold"
-
-Skill 会交互式地问几个问题，然后一键生成完整脚手架 + 初始化 OpenSpec。
-
-### 支持的语言
-
-| 语言 | Linter | Type Check | Test | Coverage |
-|---|---|---|---|---|
-| Python | ruff | mypy | pytest | pytest-cov |
-| Node.js | eslint | tsc | vitest | v8 coverage |
-| Go | — | go vet | go test | — |
-| Rust | clippy | cargo check | cargo test | tarpaulin |
-| Minimal | — | — | — | — |
-
-### 工作流概览
+## 目录结构
 
 ```
-/opsx:propose ──► /opsx:apply ──► /opsx:archive
-     │                 │               │
-  创建提案         逐步实现        归档 + 合并 specs
-  (proposal +     (按 tasks.md   (移到 archive/)
-   specs +         逐个完成)
-   design +
-   tasks)
+your-project/
+├── AGENTS.md              # AI 入口地图 + Mandatory Gates
+├── src/                   # 源代码
+│   ├── domain/           # 纯业务逻辑（Law 4：无外部依赖）
+│   ├── infrastructure/    # DB、IO、外部服务
+│   ├── presentation/      # API 路由
+│   └── config/           # 配置
+├── tests/
+│   ├── unit/
+│   └── integration/
+├── docs/
+│   ├── ARCHITECTURE.md   # 系统架构 + Laws
+│   ├── constitution.md    # 项目宪法（Article I-VI）
+│   ├── core-beliefs.md   # 核心信念
+│   ├── workflow.md       # AI 决策树
+│   └── PLANS.md
+└── openspec/
+    ├── config.yaml        # 项目配置 + 规则
+    ├── specs/             # 规范基准（source of truth）
+    └── changes/           # 活跃变更 + archive/
 ```
 
-> 简单 Bug 修复可以跳过提案流程，直接修复 + 测试。详见生成的 `docs/workflow.md`。
+---
 
-## Skill 结构
+## 常见问题
 
-```
-harness-init-skill/
-├── skill/
-│   ├── SKILL.md                       # Skill 定义
-│   └── references/                    # 模板文件
-│       ├── agents-template.md         # AGENTS.md 模板
-│       ├── constitution-template.md   # docs/constitution.md 宪法模板
-│       ├── architecture-template.md   # docs/ARCHITECTURE.md 架构模板
-│       ├── beliefs-template.md        # docs/core-beliefs.md 信念模板
-│       ├── workflow-template.md       # docs/workflow.md 工作流模板
-│       ├── plans-template.md          # docs/PLANS.md 计划模板
-│       └── verify-template.sh         # .harness/verify.sh 多语言模板
-├── install.sh                         # 手动安装脚本
-└── LICENSE                            # MIT
-```
+**Q: "我不知道该走哪个路径"**
+A: 按「新功能流程」走，安全优先。不确定就用完整路径。
 
-## License
+**Q: "proposal 质量不好怎么办"**
+A: Step 1.5 质量审查。检查：错字、SHALL/MUST 缺失、成功标准模糊。有问题直接改。
 
-MIT
+**Q: "OpenSpec archive 被拒绝了"**
+A: spec 文件中每个 Requirement 必须含 SHALL 或 MUST。打开 `openspec/changes/<feature>/specs/**/*.md`，修复后重试。
+
+**Q: "domain 层需要外部数据怎么办"**
+A: 通过参数注入，不要直接导入 config/。正确：`create_url(default_expiry_days=365)`，错误：`from src.config import settings`
+
+**Q: "npx skills add 找不到 harness-init"**
+A: 仓库结构问题。用 `bash install.sh --user` 手动安装，或 `npx skills add AI-Beans/harness-init-skill --skill harness-init -g --full-depth`
+
+---
+
+## 对应关系
+
+| 场景 | 操作 |
+|---|---|
+| 新项目脚手架 | harness-init |
+| 新功能提案 | `/opsx:propose <name>` |
+| 逐步实现 | `/opsx:apply` |
+| 大型功能规划 | Tab → Prometheus → `/start-work` |
+| 归档 | `/opsx:archive` |
+| 质量验证 | `bash .harness/verify.sh` |
+| Bug 修复 | 直接修复 + 测试 + commit |
