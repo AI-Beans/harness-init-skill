@@ -37,6 +37,17 @@ Gather project info via `question` tool or direct chat. Ask:
 
 > If the directory already has files (brownfield), skip scaffold creation for existing items. Only create what's missing.
 
+### Step 1.5: Auto-detect OpenSpec
+
+After gathering user info, check if OpenSpec is available:
+```bash
+which openspec || npm list -g @fission-ai/openspec 2>/dev/null
+```
+- If found → use `/opsx:propose` and `/opsx:archive` in workflow.md
+- If not found → workflow.md will use manual `mkdir + touch` fallback for openspec operations
+
+Inform user of the result.
+
 ### Step 2: Create Directory Structure
 
 ```
@@ -95,6 +106,7 @@ Otherwise, confirm OmC can read AGENTS.md and find the docs/ paths.
 - Quick Navigation table MUST include paths to all docs/
 - Constitution MUST have at least Article I and Article VI
 - docs/workflow.md MUST be generated — it's the bridge between openspec and OmC
+- Auto-detect OpenSpec availability — don't ask user, just detect
 - Never overwrite existing files without asking
 - Brownfield projects: only add what's missing, don't restructure
 - .harness/verify.sh is OPTIONAL — only create when user explicitly opts in

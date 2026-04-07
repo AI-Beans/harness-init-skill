@@ -24,9 +24,10 @@ your-project/
 ├── docs/                  # 详细文档（AGENTS.md 指向这里）
 │   ├── ARCHITECTURE.md    # 系统架构 + Laws
 │   ├── core-beliefs.md    # 核心信念
+│   ├── workflow.md        # OpenSpec + OmC 工作流指引
 │   ├── PLANS.md           # 开发路线图
 │   └── references/        # 工具链参考
-├── .harness/              # 验证工具
+├── .harness/              # 验证工具（可选）
 │   └── verify.sh          # 质量门禁脚本
 └── openspec/              # OpenSpec 规范
     ├── base.md            # 项目宪法
@@ -34,23 +35,47 @@ your-project/
         └── archive/       # 已完成变更
 ```
 
-## 安装
+> **Note**: `.harness/verify.sh` 是可选的。OmC 自带 `lsp_diagnostics` + `/review-work` 验证能力，大多数项目不需要额外脚本。
 
-### 方式 1：作为 OpenCode Skill 安装（推荐）
+## 前置依赖
+
+### OpenSpec CLI（推荐安装）
 
 ```bash
-# 克隆到 skills 目录
-cd ~/.agents/skills
-git clone https://github.com/AI-Beans/harness-init.git
-
-# 或者手动放置
-mkdir -p ~/.agents/skills/harness-init
-# 将 skill/ 目录下的文件复制到 ~/.agents/skills/harness-init/
+npm install -g @fission-ai/openspec
 ```
 
-### 方式 2：在 oh-my-opencode 中使用
+安装后，OpenCode 中可使用 `/opsx:propose`、`/opsx:apply`、`/opsx:archive` 等 slash command 驱动规范工作流。
 
-在 `~/.agents/skills/` 目录下放置 `harness-init/SKILL.md` 和 `harness-init/references/` 即可。
+> **不安装也能用** — harness-init 会自动检测。未安装时，`docs/workflow.md` 会使用手动 `mkdir + touch` 方式创建 openspec 结构。
+
+### oh-my-opencode
+
+```bash
+# 参见 https://github.com/code-yeongyu/oh-my-opencode
+```
+
+## 安装 harness-init
+
+### 方式 1：一键安装脚本（推荐）
+
+```bash
+bash <(curl -s https://raw.githubusercontent.com/AI-Beans/harness-init-skill/main/install.sh)
+```
+
+### 方式 2：手动克隆
+
+```bash
+cd ~/.agents/skills
+git clone https://github.com/AI-Beans/harness-init-skill.git harness-init
+```
+
+### 方式 3：手动放置
+
+```bash
+mkdir -p ~/.agents/skills/harness-init
+# 将 skill/ 目录下的 SKILL.md 和 references/ 复制到 ~/.agents/skills/harness-init/
+```
 
 OpenCode 会自动发现并加载这个 skill。
 
@@ -98,7 +123,8 @@ harness-init/
 │       ├── beliefs-template.md       # docs/core-beliefs.md 模板
 │       ├── constitution-template.md  # openspec/base.md 宪法模板
 │       ├── plans-template.md         # docs/PLANS.md 模板
-│       └── verify-template.sh        # .harness/verify.sh 多语言模板
+│       ├── verify-template.sh        # .harness/verify.sh 多语言模板
+│       └── workflow-template.md      # docs/workflow.md 工作流指引模板
 └── LICENSE                           # MIT
 ```
 
