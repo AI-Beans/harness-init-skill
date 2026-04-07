@@ -57,11 +57,17 @@ npm install -g @fission-ai/openspec
 
 ## 安装 harness-init
 
-### 方式 1：一键安装脚本（推荐）
+### 方式 1：npx skills add（推荐，一键安装）
+
+通过 [skills.sh](https://skills.sh/) 生态安装，支持 OpenCode、Claude Code、Cursor、Copilot、Gemini 等 40+ Agent：
 
 ```bash
-bash <(curl -s https://raw.githubusercontent.com/AI-Beans/harness-init-skill/main/install.sh)
+npx skills add AI-Beans/harness-init-skill --skill harness-init -g
 ```
+
+`-g` 全局安装到 `~/.agents/skills/harness-init/`，自动 symlink 到已安装的 Agent 目录。
+
+> 不指定 `--skill` 会进入交互式选择。详见 [skills.sh](https://skills.sh/)
 
 ### 方式 2：手动克隆
 
