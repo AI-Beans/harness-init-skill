@@ -110,6 +110,7 @@ OpenSpec 会引导逐步完成 tasks.md 中的任务。**严格按 TDD 顺序**:
 - [ ] 如果改了架构 → 更新了 `docs/ARCHITECTURE.md`
 - [ ] 代码符合 `docs/ARCHITECTURE.md` 的分层约束
 - [ ] domain/ 没有导入 infrastructure/ 或 config/（Law 4: 核心域纯度）
+- [ ] **tasks.md 所有 checkbox 已勾选** — 打开 `openspec/changes/{feature}/tasks.md`，确认每个 `- [ ]` 都变成了 `- [x]`
 
 ### Step 5: 归档
 
@@ -137,6 +138,7 @@ OpenSpec 会自动:
 
 - [ ] 测试通过
 - [ ] 没有引入新硬编码
+- [ ] 没有导入 `src/domain` 以外的模块到 domain 层
 
 ## 场景速查
 

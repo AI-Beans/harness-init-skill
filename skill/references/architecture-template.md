@@ -64,4 +64,24 @@ tests/
 | 测试 | {TEST_FRAMEWORK} |
 | Lint | {LINTER} |
 | 包管理 | {PACKAGE_MANAGER} |
+
+## 验证
+
+检查 Law 4 纯度（domain/ 不得导入 infrastructure/ 或 config/）:
+
+```bash
+# 检查 Law 4 违规 — 如果有输出则表示违规
+grep -rn "from src.infrastructure\|from src.config\|import src.infrastructure\|import src.config" src/domain/
+```
+
+## 架构纯度原则
+
+domain/ 层是纯业务逻辑层，它的价值在于**可测试性和隔离性**：
+
+- domain/ 只定义数据类型和纯函数
+- 外部依赖（DB、HTTP、文件系统）全部在 infrastructure/ 层
+- domain/ 的函数签名只包含 domain 类型作为参数和返回值
+- 如果一个函数需要外部数据，它返回 domain 类型，由调用者注入依赖
+
+这样做的好处：单元测试不需要 mock 任何东西，只需要 assert 纯函数的返回值。
 ```
